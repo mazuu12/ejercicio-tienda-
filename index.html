@@ -1,0 +1,148 @@
+html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tienda y Sistema de Ventas</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-content">
+      <div>
+        <h1>Tienda kiosquera</h1>
+        <p class="subtitle">Sistema básico de ventas y control de stock</p>
+      </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- //REGISTRO DE PRODUCTOS -->
+    <section class="card" id="seccion-registro" aria-labelledby="titulo-registro">
+      <h2 id="titulo-registro">Registro de productos</h2>
+      <form id="form-producto" action="procesar_venta.php" method="POST" novalidate>
+        <div class="form-group">
+          <label for="prod-nombre">Nombre del producto</label>
+          <input type="text" id="prod-nombre" name="prod_nombre" placeholder="Ej: Yerba mate 1kg" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prod-precio">Precio unitario ($) *</label>
+            <input type="number" id="prod-precio" name="prod_precio" min="1" step="0.01" placeholder="Ej: 3500" required />
+          </div>
+
+          <div class="form-group">
+            <label for="prod-stock">Stock disponible *</label>
+            <input type="number" id="prod-stock" name="prod_stock" min="1" step="1" placeholder="Ej: 15" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prod-categoria">Categoría *</label>
+            <select id="prod-categoria" name="prod_categoria" required>
+              <option value="">Seleccionar categoría</option>
+              <option value="Almacén">Almacén</option>
+              <option value="Bebidas">Bebidas</option>
+              <option value="Limpieza">Limpieza</option>
+              <option value="Perfumería">Perfumería</option>
+              <option value="Varios">Varios</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="metodo-pago">Método de pago *</label>
+            <select id="metodo-pago" name="metodo_pago" required>
+              <option value="contado">Contado (10% desc.)</option>
+              <option value="debito">Tarjeta de débito</option>
+              <option value="credito">Tarjeta de crédito</option>
+              <option value="transferencia">Transferencia</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <input type="checkbox" id="cliente-frecuente" name="cliente_frecuente" value="1" />
+          <label for="cliente-frecuente">Cliente frecuente (+5% desc., tope acumulable 20%)</label>
+        </div>
+
+        <p id="mensaje-error" class="error-msg" role="alert" aria-live="polite"></p>
+
+        <div class="btn-group">
+          <button type="submit" id="btn-registrar" class="btn btn-primary">Registrar producto</button>
+          <button type="button" id="btn-limpiar-form" class="btn btn-secondary">Limpiar</button>
+        </div>
+      </form>
+
+      <div class="catalogo-box">
+        <h3>Catálogo disponible</h3>
+        <ul id="lista-catalogo" class="item-list"></ul>
+      </div>
+    </section>
+
+    <!-- CARRITO DE COMPRAS -->
+    <section class="card" id="seccion-carrito" aria-labelledby="titulo-carrito">
+      <h2 id="titulo-carrito">2. Carrito de compras</h2>
+      <div id="lista-carrito" class="carrito-list">
+        <p class="empty-msg">El carrito está vacío.</p>
+      </div>
+      <div class="carrito-footer">
+        <strong>Total parcial en carrito:</strong>
+        <span id="total-tiempo-real">$0.00</span>
+      </div>
+    </section>
+
+    <!-- DESCUENTOS Y TOTALES -->
+    <section class="card" id="seccion-totales" aria-labelledby="titulo-totales">
+      <h2 id="titulo-totales">3. Descuentos y cálculo de venta</h2>
+      <div class="resumen-grid">
+        <div class="resumen-row">
+          <span>Subtotal:</span>
+          <strong id="res-subtotal">$0.00</strong>
+        </div>
+        <div class="resumen-row">
+          <span>Descuento aplicado (<span id="res-porcentaje-desc">0%</span> · máx. 20%):</span>
+          <strong id="res-descuento">-$0.00</strong>
+        </div>
+        <div class="resumen-row">
+          <span>IVA (21%):</span>
+          <strong id="res-iva">$0.00</strong>
+        </div>
+        <div class="resumen-row total-final-row">
+          <span>Total final:</span>
+          <strong id="res-total">$0.00</strong>
+        </div>
+      </div>
+
+      <p id="detalle-descuentos" class="helper-text">
+        Reglas: 10% contado · 15% compras &gt; $50.000 · 5% cliente frecuente (acumulables hasta 20%).
+      </p>
+
+      <div class="btn-group">
+        <button type="button" id="btn-finalizar-venta" class="btn btn-success">Finalizar venta y generar ticket</button>
+        <button type="button" id="btn-vaciar-carrito" class="btn btn-danger">Vaciar carrito</button>
+      </div>
+    </section>
+
+    <!-- TICKET DE VENTA -->
+    <section class="card ticket-section" id="seccion-ticket" aria-labelledby="titulo-ticket">
+      <div class="ticket-header-actions">
+        <h2 id="titulo-ticket">4. Ticket de venta</h2>
+        <button type="button" id="btn-imprimir-ticket" class="btn btn-secondary">Imprimir ticket</button>
+      </div>
+      <div id="ticket-salida" class="ticket-box">
+        <p class="empty-msg">Aún no se ha emitido ningún ticket.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Tienda kiosquera - Brandsen</strong></p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
